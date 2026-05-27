@@ -3,49 +3,162 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ChatAPI {
+  /// Paste your Google AI Studio API key here (https://aistudio.google.com/apikey).
+  static const String _geminiApiKey = 'AIzaSyDbGKbAASad71ffe92Q17SAz0wVy2PMiAI';
+
+  /// Primary model (Google AI Studio free tier). gemini-2.0-flash often has 0 quota now.
+  static const String _geminiModel = 'gemini-2.5-flash';
+
+  /// Tried in order if the primary model fails (429 quota, 404, 503).
+  static const List<String> _geminiFallbackModels = [
+    'gemini-2.5-flash-lite',
+    'gemini-2.0-flash-lite',
+  ];
+
   Future<String> fetchAIResponse(
     List chatMap, {
     required double temperature,
     required double maxTokens,
     required int frequencyPenalty,
   }) async {
-    // Replace this with your actual API Key
-    const apiKey =
-        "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";
-    // URL for LLaMA 3 8B via DeepInfra
-    const url = "https://openrouter.ai/api/v1/chat/completions";
+    if (_geminiApiKey.isEmpty || _geminiApiKey == 'YOUR_GEMINI_API_KEY_HERE') {
+      return 'Error';
+    }
 
-    // Headers with your API key
-    final headers = {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer $apiKey",
-    };
+    final headers = {'Content-Type': 'application/json'};
 
-    // Payload with your message and model
-    final payload = {
-      "model": "mistralai/mistral-7b-instruct:free", // LLaMA 3 8B
-      "messages": chatMap,
-      "temperature": temperature,
-      "max_tokens": maxTokens,
-      "frequency_penalty": frequencyPenalty,
-    };
+    final payload = _buildGeminiPayload(
+      chatMap,
+      temperature: temperature,
+      maxTokens: maxTokens,
+      frequencyPenalty: frequencyPenalty,
+    );
+
+    final modelsToTry = [_geminiModel, ..._geminiFallbackModels];
 
     try {
-      // Send the request//
-      final response = await http
-          .post(Uri.parse(url), headers: headers, body: jsonEncode(payload))
-          .timeout(const Duration(seconds: 40));
+      for (final model in modelsToTry) {
+        final url =
+            'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$_geminiApiKey';
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        final String reply = data["choices"][0]["message"]["content"];
-        return reply;
-      } else {
-        return "Error";
+        final response = await http
+            .post(Uri.parse(url), headers: headers, body: jsonEncode(payload))
+            .timeout(const Duration(seconds: 40));
+
+        if (response.statusCode == 200) {
+          final data = jsonDecode(response.body) as Map<String, dynamic>;
+          final reply = _extractGeminiText(data);
+          if (reply != null && reply.isNotEmpty) {
+            return reply;
+          }
+          continue;
+        }
+
+        // Retry with next model on quota / unavailable / not found.
+        if (_shouldTryNextModel(response.statusCode, response.body)) {
+          continue;
+        }
+
+        return 'Error';
       }
+
+      return 'Error';
     } catch (e) {
-      return "Error : ${e.runtimeType}";
+      return 'Error : ${e.runtimeType}';
     }
+  }
+
+  bool _shouldTryNextModel(int statusCode, String body) {
+    if (statusCode == 404 || statusCode == 503) return true;
+    if (statusCode != 429) return false;
+    final lower = body.toLowerCase();
+    return lower.contains('quota') ||
+        lower.contains('resource_exhausted') ||
+        lower.contains('rate');
+  }
+
+  Map<String, dynamic> _buildGeminiPayload(
+    List chatMap, {
+    required double temperature,
+    required double maxTokens,
+    required int frequencyPenalty,
+  }) {
+    final contents = <Map<String, dynamic>>[];
+    String? systemText;
+
+    for (final raw in chatMap) {
+      if (raw is! Map) continue;
+      final role = raw['role']?.toString();
+      final content = raw['content']?.toString() ?? '';
+
+      if (role == 'system') {
+        systemText = systemText == null ? content : '$systemText\n\n$content';
+        continue;
+      }
+
+      if (role != 'user' && role != 'assistant') continue;
+
+      contents.add({
+        'role': role == 'assistant' ? 'model' : 'user',
+        'parts': [
+          {'text': content},
+        ],
+      });
+    }
+
+    // Gemini 2.5 uses "thinking" tokens; very low limits return empty text.
+    final outputTokens = maxTokens.round().clamp(64, 8192);
+
+    final generationConfig = <String, dynamic>{
+      'temperature': temperature,
+      'maxOutputTokens': outputTokens,
+    };
+
+    final payload = <String, dynamic>{
+      'contents': contents,
+      'generationConfig': generationConfig,
+    };
+
+    if (systemText != null && systemText.isNotEmpty) {
+      payload['systemInstruction'] = {
+        'parts': [
+          {'text': systemText},
+        ],
+      };
+    }
+
+    return payload;
+  }
+
+  String? _extractGeminiText(Map<String, dynamic> data) {
+    final candidates = data['candidates'];
+    if (candidates is! List || candidates.isEmpty) return null;
+
+    final candidate = candidates[0];
+    if (candidate is! Map) return null;
+
+    final finishReason = candidate['finishReason']?.toString();
+    if (finishReason == 'SAFETY' || finishReason == 'RECITATION') {
+      return null;
+    }
+
+    final content = candidate['content'];
+    if (content is! Map) return null;
+
+    final parts = content['parts'];
+    if (parts is! List || parts.isEmpty) return null;
+
+    final buffer = StringBuffer();
+    for (final part in parts) {
+      if (part is! Map) continue;
+      final text = part['text'];
+      if (text is String && text.isNotEmpty) {
+        buffer.write(text);
+      }
+    }
+
+    final reply = buffer.toString().trim();
+    return reply.isEmpty ? null : reply;
   }
 }
 
