@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 
 class ChatAPI {
   /// Paste your Google AI Studio API key here (https://aistudio.google.com/apikey).
-  static const String _geminiApiKey = 'AIzaSyDbGKbAASad71ffe92Q17SAz0wVy2PMiAI';
+  static const String _geminiApiKey = 'AIzaSyBt_2xSwmqZf2vdpLJTVV2Lq5w1TvTLDJI';
 
   /// Primary model (Google AI Studio free tier). gemini-2.0-flash often has 0 quota now.
   static const String _geminiModel = 'gemini-2.5-flash';
