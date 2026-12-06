@@ -84,3 +84,57 @@ lib/
 │   └── ai_api.dart               # Gemini API client with model fallback handling
 └── Widgets/                      # Reusable buttons and glassmorphic chat drawer
 ```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Flutter SDK** (with Dart SDK `^3.9.0`)
+- **Android Studio / Xcode / Chrome** (for Android, iOS, or Web builds)
+- A **Google AI Studio** API key ([aistudio.google.com/apikey](https://aistudio.google.com/apikey))
+
+### Installation & Running
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/MrHaseebKhalid/Thinkbot.git
+   cd Thinkbot
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   flutter pub get
+   ```
+
+3. **Configure your Gemini API key:**
+   Open `lib/Services/ai_api.dart` and set `_geminiApiKey` in `ChatAPI` (or supply it via `--dart-define` / environment configuration before building for production).
+
+4. **Regenerate Hive adapters (if modifying `UserModel`):**
+   ```bash
+   dart run build_runner build --delete-conflicting-outputs
+   ```
+
+5. **Run the app:**
+   ```bash
+   flutter run
+   ```
+
+6. **Run tests:**
+   ```bash
+   flutter test
+   ```
+
+---
+
+## Configuration & Security Notes
+
+- **API Key Management:** Avoid committing live API keys to public repositories—prefer `--dart-define=GEMINI_API_KEY=...` or a backend proxy for production builds.
+- **Branding Assets:** Update launcher icons and native splash screens via `flutter_launcher_icons` and `flutter_native_splash` configs in `pubspec.yaml`.
+
+---
+
+## Author
+
+Built by [**Haseeb Khalid**](https://github.com/MrHaseebKhalid) · [mrhaseebkhalid.com](https://mrhaseebkhalid.com)
