@@ -34,3 +34,53 @@
 - **Themed & Responsive UI**
   - Light and dark theme support (`ThemeMode.dark` default) with custom responsive pixel scaling (`FetchPixels`)
   - Configured launcher icons (`flutter_launcher_icons`) and native splash screens (`flutter_native_splash`) for Android, iOS, and Web
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Framework & Language** | Flutter (Dart SDK `^3.9.0`) |
+| **State Management** | `provider` (`^6.1.5+1`) |
+| **AI Backend** | Google Gemini REST API (`gemini-2.5-flash` with fallback models) via `http` |
+| **Local Storage** | `hive` (`^2.2.3`), `hive_flutter` (`^1.1.0`), `hive_generator` |
+| **UI & Rendering** | `gpt_markdown` (`^1.1.4`), `velocity_x` (`^4.3.1`), `pinput` (`^5.0.2`), `animated_text_kit` (`^4.3.0`) |
+| **Assets & Branding** | `flutter_launcher_icons`, `flutter_native_splash` |
+
+---
+
+## AI Model Pipeline
+
+`ChatAPI` (`lib/Services/ai_api.dart`) sends conversation history and system instructions to the Gemini `generateContent` endpoint with automatic model fallback on HTTP `429` (quota/rate limit), `404`, or `503`:
+
+1. `gemini-2.5-flash` *(primary)*
+2. `gemini-2.5-flash-lite` *(fallback 1)*
+3. `gemini-2.0-flash-lite` *(fallback 2)*
+
+---
+
+## Project Structure
+
+```text
+lib/
+├── main.dart                     # App entry point, Hive initialization, and DataProvider setup
+├── Base/
+│   ├── device_util.dart          # Device utility helpers
+│   └── Resizer/                  # Responsive pixel scaling and widget utilities
+├── Models/
+│   ├── user_model.dart           # Hive-annotated user & chat history model
+│   └── user_model.g.dart         # Generated Hive TypeAdapter
+├── Provider/
+│   └── data_provider.dart        # App state, chat management, system prompt, and Hive sync
+├── Resources/                    # Colors, decorations, images, strings, text styles, themes
+├── Screens/
+│   ├── Auth/                     # Sign In, Sign Up, Verification, and Password Reset views
+│   ├── Chat/                     # Main chat screen and message/input widgets
+│   ├── Opener/                   # Welcome/onboarding opener screen
+│   ├── Profile/                  # Profile and advanced settings screens
+│   └── Splash/                   # Animated/timed splash screens
+├── Services/
+│   └── ai_api.dart               # Gemini API client with model fallback handling
+└── Widgets/                      # Reusable buttons and glassmorphic chat drawer
+```
