@@ -24,6 +24,9 @@ class FirebaseAuthRepository implements AuthRepository {
   bool get requiresEmailVerification => true;
 
   @override
+  bool get supportsPasswordReset => true;
+
+  @override
   Future<AppUser> signIn({required String email, required String password}) =>
       _guard(() async {
         final credential = await _auth.signInWithEmailAndPassword(
@@ -80,6 +83,10 @@ class FirebaseAuthRepository implements AuthRepository {
     final user = await _reauthenticate(currentPassword);
     await user.updatePassword(newPassword);
   });
+
+  @override
+  Future<void> confirmPassword(String password) =>
+      _guard(() => _reauthenticate(password));
 
   @override
   Future<void> signOut() => _auth.signOut();

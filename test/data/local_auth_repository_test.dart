@@ -139,4 +139,18 @@ void main() {
     expect(events, [null, 'h@example.com', null]);
     await sub.cancel();
   });
+
+  test('confirmPassword accepts only the current password', () async {
+    final repo = build();
+    await repo.signUp(
+      displayName: 'Haseeb',
+      email: 'h@example.com',
+      password: 'password1',
+    );
+    await repo.confirmPassword('password1');
+    await expectLater(
+      repo.confirmPassword('password2'),
+      throwsA(isA<AppFailure>()),
+    );
+  });
 }

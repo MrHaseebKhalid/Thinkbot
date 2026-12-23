@@ -33,13 +33,12 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # Legacy screens are being replaced phase by phase; until they are
-      # removed, only the new code is held to strict formatting and lints.
       - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed lib/core test
+        run: dart format --output=none --set-exit-if-changed lib test
 
+      # Infos count too: the codebase is kept at zero analyzer findings.
       - name: Analyze
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        run: flutter analyze --fatal-infos
 
       - name: Test
         run: flutter test

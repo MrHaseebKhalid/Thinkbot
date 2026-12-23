@@ -53,6 +53,7 @@ class LocalAuthRepository implements AuthRepository {
   bool get requiresEmailVerification => false;
 
   /// Local accounts have no email channel to send a reset link through.
+  @override
   bool get supportsPasswordReset => false;
 
   @override
@@ -154,6 +155,10 @@ class LocalAuthRepository implements AuthRepository {
       ..['hash'] = _hasher.hash(newPassword, salt);
     await _accounts.put(_key(record['email'] as String), record);
   }
+
+  @override
+  Future<void> confirmPassword(String password) async =>
+      _confirmPassword(_requireCurrentRecord(), password);
 
   @override
   Future<void> signOut() async {
