@@ -43,3 +43,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Secrets: never commit API keys or local secret files
+.env
+.env.*
+*.keystore
+*.jks
+android/key.properties
+functions/.secret.local
+functions/.env*
