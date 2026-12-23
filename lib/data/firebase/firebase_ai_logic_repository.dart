@@ -71,18 +71,40 @@ class FirebaseAiLogicRepository implements AiRepository {
     try {
       final response = await model.generateContent(contents);
       return response.text;
-    } on QuotaExceeded {
-      throw const AppFailure(
+    } on FirebaseAIException catch (error) {
+      throw mapError(error);
+    }
+  }
+
+  /// Turns an AI Logic failure into a message the user can act on.
+  ///
+  /// Public and static so the mapping can be unit-tested without a network.
+  static AppFailure mapError(FirebaseAIException error) {
+    // App Check rejections arrive as generic server errors, so match on the
+    // message. They mean this build couldn't prove it is the genuine app,
+    // which is a release/setup problem rather than something to retry.
+    if (error.message.toLowerCase().contains('app check')) {
+      return const AppFailure(
+        'This build of ThinkBOT could not be verified by Firebase App Check, '
+        'so AI replies are blocked. Install the latest release, or see '
+        'SETUP.md if you built the app yourself.',
+        code: 'app-check',
+      );
+    }
+    return switch (error) {
+      QuotaExceeded() => const AppFailure(
         'The AI has reached its usage limit for now. Please try again later.',
         code: 'quota',
-      );
-    } on ServiceApiNotEnabled {
-      throw const AppFailure(
+      ),
+      ServiceApiNotEnabled() => const AppFailure(
         'Firebase AI Logic is not enabled for this project yet. See SETUP.md.',
         code: 'api-disabled',
-      );
-    } on FirebaseAIException catch (error) {
-      throw AppFailure(AppFailure.unknown.message, code: error.message);
-    }
+      ),
+      UnsupportedUserLocation() => const AppFailure(
+        'The AI service is not available in your region yet.',
+        code: 'location',
+      ),
+      _ => AppFailure(AppFailure.unknown.message, code: error.message),
+    };
   }
 }
