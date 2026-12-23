@@ -95,11 +95,15 @@ release workflow default to **Option A**.
      integrity**. For APKs installed outside Google Play, relax the verdict
      to *device integrity* only, since sideloaded installs can't be
      "Play recognized".
-   - **Until all of that is in place**, set **App Check → APIs → Firebase AI
-     Logic** to *Unenforced* (monitoring only), or GitHub-built APKs get no
-     AI replies. On the Spark plan the worst case while unenforced is that
-     someone burns the free daily quota; nothing can be charged. Switch
-     enforcement back on once the app ships on Google Play.
+   - **Unenforcing is only a stopgap.** Firebase made App Check mandatory
+     for AI Logic: it can be set to *Unenforced* only until
+     **January 21, 2027**, after which it is enforced for good. In practice
+     the project's console may not even offer the switch. So the real
+     requirement for AI replies in a release build is the Play Integrity
+     setup above, which needs a Google Play developer account. Without
+     one, choose Option B (Cloud Function), where App Check is optional.
+   - When App Check rejects a request, the app now says so ("could not be
+     verified by Firebase App Check") instead of a generic error.
 
 ### Option B: Cloud Function (Blaze plan, most control)
 
@@ -149,26 +153,53 @@ npm run test:rules    # Firestore rules against the emulator (needs Java 25+)
 ## 4. Release APKs from GitHub
 
 `.github/workflows/release.yml` builds a release APK and attaches it to a
-GitHub Release whenever you push a version tag:
+GitHub Release whenever you push a version tag, or when you start it from
+**Actions → Release APK → Run workflow** with a tag such as `v1.0.1`.
+The tag sets the app's version name (`v1.0.1` → `1.0.1`) and the run
+number sets its version code, so each release installs as an update.
 
-```bash
-git tag v1.0.0 && git push origin v1.0.0
-```
-
-It can also be started by hand from the **Actions** tab. Add these under
-*Settings → Secrets and variables → Actions* to make the build real:
+Add these under *Settings → Secrets and variables → Actions*:
 
 | Name | Type | Purpose |
 |------|------|---------|
 | `GOOGLE_SERVICES_JSON` | secret | Full contents of `google-services.json` |
-| `AI_BACKEND` | variable | `functions` (default) or `ai_logic` |
-| `ANDROID_KEYSTORE_BASE64` | secret | `base64 -w0 upload-keystore.jks` |
+| `AI_BACKEND` | variable | `ai_logic` (default) or `functions` |
+| `ANDROID_KEYSTORE_BASE64` | secret | The upload keystore, base64-encoded |
 | `ANDROID_KEYSTORE_PASSWORD` | secret | Keystore password |
 | `ANDROID_KEY_ALIAS` | secret | Key alias, e.g. `upload` |
 | `ANDROID_KEY_PASSWORD` | secret | Key password |
 
-Without the keystore secrets the APK is signed with a debug key: fine for
-testing, not accepted by the Play Store.
+**Without the four keystore secrets the APK is signed with a throwaway
+debug key that changes every run**, so users have to uninstall before each
+new version, and neither Google Play nor App Check can recognise it. The
+run's summary prints the signing certificate's SHA-256 and warns when the
+build is debug-signed.
+
+### Adding the release key (one time, from the machine that has it)
+
+With the [GitHub CLI](https://cli.github.com/) signed in, from the folder
+that holds `upload-keystore.jks`:
+
+```bash
+# Linux / macOS
+base64 -w0 upload-keystore.jks | gh secret set ANDROID_KEYSTORE_BASE64 -R MrHaseebKhalid/Thinkbot
+# Windows PowerShell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("upload-keystore.jks")) | gh secret set ANDROID_KEYSTORE_BASE64 -R MrHaseebKhalid/Thinkbot
+
+gh secret set ANDROID_KEYSTORE_PASSWORD -R MrHaseebKhalid/Thinkbot   # prompts; nothing is echoed
+gh secret set ANDROID_KEY_ALIAS -R MrHaseebKhalid/Thinkbot
+gh secret set ANDROID_KEY_PASSWORD -R MrHaseebKhalid/Thinkbot
+```
+
+Then print the key's fingerprints and add the SHA-256 (and SHA-1) to
+**Firebase → Project settings → ThinkBOT Android → Add fingerprint**:
+
+```bash
+keytool -list -v -keystore upload-keystore.jks -alias upload
+```
+
+Keep a backup of the keystore and its passwords somewhere safe. Losing them
+means the app can never be updated under the same identity.
 
 ## 5. Publishing to Google Play
 
