@@ -15,9 +15,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
-    }
 
     defaultConfig {
         applicationId = "com.mrhaseebkhalid.thinkbot"
@@ -47,4 +44,12 @@ flutter {
 // (see AppConfig) or run in local mode, so the build must not fail.
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
+}
+
+// Kotlin 2.x configures the JVM target through compilerOptions; the old
+// kotlinOptions.jvmTarget string is now a compile error.
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+    }
 }
