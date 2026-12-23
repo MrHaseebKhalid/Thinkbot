@@ -52,3 +52,8 @@ app.*.map.json
 android/key.properties
 functions/.secret.local
 functions/.env*
+
+# Firebase client config. Not a secret, but this repo is public, so it is
+# kept out of git and injected in CI from the GOOGLE_SERVICES_JSON secret.
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist

@@ -43,17 +43,36 @@ functions/        Firebase Cloud Function that talks to Gemini
 
 ## Phases
 
-| # | Phase | Outcome |
-|---|-------|---------|
-| 0 | Security | Leaked key removed from code, secret files ignored |
-| 1 | Foundation | Plan, app id, permissions, dependencies, theme and config |
-| 2 | Data layer | Models, repository contracts, local implementations, unit tests |
-| 3 | Backend | Cloud Function, Firestore rules, Firebase repositories |
-| 4 | Features | Controllers and every screen rebuilt on the new layers |
-| 5 | Quality | Widget tests, CI, signed-ready APK built on GitHub Actions |
-| 6 | Docs | README, setup guide and architecture notes |
+| # | Phase | Outcome | Status |
+|---|-------|---------|--------|
+| 0 | Security | Leaked key removed from code, secret files ignored | Done (#1) |
+| 1 | Foundation | Plan, app id, permissions, dependencies, theme, config, CI | Done (#2) |
+| 2 | Data layer | Models, repository contracts, local implementations, unit tests | Done (#3) |
+| 3 | Backend | Cloud Function, Firestore rules, Firebase repositories | Done (#4) |
+| 4 | Features | Controllers and every screen rebuilt on the new layers | Done (#5) |
+| 5 | Release | Release signing and an APK built on GitHub Actions | Done (#6) |
+| 6 | Docs | README, setup guide, architecture and security notes | Done (#7) |
 
 ## Definition of done
 
 Development is complete and working; only publishing (Play Console listing,
 upload key, store assets) is left.
+
+## What is left (owner actions)
+
+These need the owner's accounts, so they are documented in `SETUP.md`
+rather than automated:
+
+1. Revoke the API keys that were committed in early versions.
+2. Create the Firebase project, register the Android app and add
+   `google-services.json` (as a file locally, as a secret in CI).
+3. Turn on AI: Firebase AI Logic on the free plan, or Blaze plus the Cloud
+   Function and its Secret Manager key.
+4. Create an upload key and publish to Google Play.
+
+## Next ideas
+
+- Stream answers token by token from the function instead of revealing a
+  finished reply.
+- App Check (Play Integrity) enforced on the function and AI Logic.
+- Google sign-in, image input, and a light theme.
