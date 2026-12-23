@@ -43,6 +43,14 @@ that AI replies are off. This is useful for UI work and demos.
 
 ## 2. Create the Firebase project (free)
 
+> **Already done for the main project.** `thinkbot-eecf7` exists on the
+> Spark plan with Email/Password sign-in, a Firestore database in
+> `asia-south1` (Mumbai), the rules from `firestore.rules` published, and the
+> Android app `com.mrhaseebkhalid.thinkbot` registered. `.firebaserc`
+> points the Firebase CLI at it. What's left is downloading
+> `google-services.json` from **Project settings → Your apps** (step 5).
+> Follow the steps below only for a fork or a fresh copy.
+
 1. Go to the [Firebase console](https://console.firebase.google.com) and
    create a project, for example `thinkbot`. Analytics is optional.
 2. **Authentication → Sign-in method →** enable **Email/Password**.
@@ -59,7 +67,7 @@ Deploy the security rules (works on the free plan):
 ```bash
 npm install -g firebase-tools
 firebase login
-firebase use --add            # pick the project, alias "default"
+firebase use --add            # forks only: .firebaserc already selects thinkbot-eecf7
 firebase deploy --only firestore
 ```
 
