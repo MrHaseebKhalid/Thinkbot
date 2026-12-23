@@ -1,140 +1,97 @@
 # ThinkBOT
 
-> **Cross-platform AI chatbot built with Flutter, Gemini API, Provider, and Hive local persistence.**
+> An AI chat assistant for Android, built with Flutter and Firebase, where the
+> AI key never ships inside the app.
 
-![Flutter](https://img.shields.io/badge/Flutter-02569B?style=flat-square&logo=flutter&logoColor=white)
-![Dart](https://img.shields.io/badge/Dart-0175C2?style=flat-square&logo=dart&logoColor=white)
-![Gemini](https://img.shields.io/badge/Gemini_API-4285F4?style=flat-square&logo=google&logoColor=white)
-![Hive](https://img.shields.io/badge/Hive-Local_Storage-F59E0B?style=flat-square)
-![Provider](https://img.shields.io/badge/State-Provider-4F46E5?style=flat-square)
+[![CI](https://github.com/MrHaseebKhalid/Thinkbot/actions/workflows/ci.yml/badge.svg)](https://github.com/MrHaseebKhalid/Thinkbot/actions/workflows/ci.yml)
+![Flutter](https://img.shields.io/badge/Flutter-3.35-02569B?style=flat-square&logo=flutter&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-Auth%20·%20Firestore%20·%20Functions-FFCA28?style=flat-square&logo=firebase&logoColor=black)
+![Gemini](https://img.shields.io/badge/Gemini-2.5-4285F4?style=flat-square&logo=google&logoColor=white)
 
----
+<p align="center">
+  <img src="docs/screenshots/opener.png" width="180" alt="Opener screen">
+  <img src="docs/screenshots/chat_empty.png" width="180" alt="New chat with suggestions">
+  <img src="docs/screenshots/chat_conversation.png" width="180" alt="Markdown answer">
+  <img src="docs/screenshots/drawer.png" width="180" alt="Chat history drawer">
+  <img src="docs/screenshots/profile.png" width="180" alt="Profile and account settings">
+</p>
 
-## Overview
+## What it does
 
-**ThinkBOT** is a Flutter-based AI chat assistant designed to deliver clear, structured, Markdown-formatted responses powered by Google's Gemini models, combined with offline-capable multi-user chat history stored locally via Hive.
+- **Chat with Gemini** and get clear, Markdown-formatted answers: headings,
+  lists, tables and code blocks, revealed word by word.
+- **Accounts that are actually secure:** sign up, email verification,
+  password reset by email, password change and account deletion, all on
+  Firebase Authentication.
+- **Your chats, synced:** every conversation is saved per user in Firestore,
+  named automatically from its first message, and can be renamed or deleted
+  from the history drawer.
+- **Works before it's wired up:** without Firebase the app runs in offline
+  mode with on-device accounts (PBKDF2-hashed passwords) and local chats.
 
----
+## Security first
 
-## Features
+The first version of ThinkBOT shipped a Gemini key inside the app. It is
+gone, and the app is now built so it never needs one:
 
-- **AI Conversational Assistant**
-  - Powered by Google Gemini (`gemini-2.5-flash`) with automatic fallback (`gemini-2.5-flash-lite`, `gemini-2.0-flash-lite`) on rate limits or service errors
-  - Rich Markdown rendering (`gpt_markdown`) with headings, lists, tables, and code formatting
-  - System-prompted assistant persona for structured, clear responses and typing/loading animations (`animated_text_kit`)
-- **Multi-Session Chat & History Drawer**
-  - Start new conversations, switch between saved chat threads, and manage chat titles inside a glassmorphic blur drawer (`MyDrawer`)
-  - Copy responses to clipboard and preserve scroll/input state seamlessly
-- **Local Persistence & Multi-User Accounts**
-  - Persists user profiles, login state, and per-user chat histories locally using `hive` and `hive_flutter` (`UserModel` TypeAdapter)
-  - Automatic Hive syncing across app lifecycle transitions (`inactive`, `paused`, `detached`)
-- **Authentication & Profile Management**
-  - Sign-up, sign-in, OTP/PIN verification (`pinput`), and password recovery screens
-  - Profile view, logout confirmation, and account deletion under Advanced Settings
-- **Themed & Responsive UI**
-  - Light and dark theme support (`ThemeMode.dark` default) with custom responsive pixel scaling (`FetchPixels`)
-  - Configured launcher icons (`flutter_launcher_icons`) and native splash screens (`flutter_native_splash`) for Android, iOS, and Web
+- AI calls go through a **Cloud Function** that reads the key from Secret
+  Manager, checks the user's Firebase sign-in, validates every request and
+  enforces a daily per-user limit. Or, on the free plan, through **Firebase
+  AI Logic**, where Firebase holds the key.
+- **Firestore rules** keep each user's chats private, check every document's
+  shape and make messages append-only. They are tested in CI against the
+  emulator.
 
----
+See [SECURITY.md](SECURITY.md) for details.
 
-## Tech Stack
+## Tech stack
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Framework & Language** | Flutter (Dart SDK `^3.9.0`) |
-| **State Management** | `provider` (`^6.1.5+1`) |
-| **AI Backend** | Google Gemini REST API (`gemini-2.5-flash` with fallback models) via `http` |
-| **Local Storage** | `hive` (`^2.2.3`), `hive_flutter` (`^1.1.0`), `hive_generator` |
-| **UI & Rendering** | `gpt_markdown` (`^1.1.4`), `velocity_x` (`^4.3.1`), `pinput` (`^5.0.2`), `animated_text_kit` (`^4.3.0`) |
-| **Assets & Branding** | `flutter_launcher_icons`, `flutter_native_splash` |
+| Layer | Choice |
+|-------|--------|
+| App | Flutter 3.35, Dart 3.9, Material 3 dark theme |
+| State | `provider` with one `ChangeNotifier` per feature |
+| Auth & data | Firebase Authentication, Cloud Firestore (offline cache) |
+| AI | Gemini 2.5 Flash via a Cloud Function (TypeScript, Node 22) or Firebase AI Logic |
+| Offline mode | Hive with PBKDF2-HMAC-SHA256 password hashing |
+| Rendering | `gpt_markdown` |
+| Quality | 51 Dart unit/widget tests, 22 function and rules tests, GitHub Actions CI |
+| Delivery | Release APK built and published by GitHub Actions |
 
----
+## Project structure
 
-## AI Model Pipeline
-
-`ChatAPI` (`lib/Services/ai_api.dart`) sends conversation history and system instructions to the Gemini `generateContent` endpoint with automatic model fallback on HTTP `429` (quota/rate limit), `404`, or `503`:
-
-1. `gemini-2.5-flash` *(primary)*
-2. `gemini-2.5-flash-lite` *(fallback 1)*
-3. `gemini-2.0-flash-lite` *(fallback 2)*
-
----
-
-## Project Structure
-
-```text
+```
 lib/
-├── main.dart                     # App entry point, Hive initialization, and DataProvider setup
-├── Base/
-│   ├── device_util.dart          # Device utility helpers
-│   └── Resizer/                  # Responsive pixel scaling and widget utilities
-├── Models/
-│   ├── user_model.dart           # Hive-annotated user & chat history model
-│   └── user_model.g.dart         # Generated Hive TypeAdapter
-├── Provider/
-│   └── data_provider.dart        # App state, chat management, system prompt, and Hive sync
-├── Resources/                    # Colors, decorations, images, strings, text styles, themes
-├── Screens/
-│   ├── Auth/                     # Sign In, Sign Up, Verification, and Password Reset views
-│   ├── Chat/                     # Main chat screen and message/input widgets
-│   ├── Opener/                   # Welcome/onboarding opener screen
-│   ├── Profile/                  # Profile and advanced settings screens
-│   └── Splash/                   # Animated/timed splash screens
-├── Services/
-│   └── ai_api.dart               # Gemini API client with model fallback handling
-└── Widgets/                      # Reusable buttons and glassmorphic chat drawer
+  app/        Startup, dependency choice, root widget, auth gate
+  core/       Theme, config, validators, shared widgets, errors
+  data/       Models, repository contracts, local and Firebase implementations
+  features/   onboarding · auth · chat · profile (controllers, screens, widgets)
+functions/    The chat Cloud Function, its tests and the rules tests
+docs/         Build plan, architecture notes, screenshots
 ```
 
----
+More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the phased
+[build plan](docs/PLAN.md).
 
-## Getting Started
+## Getting started
 
-### Prerequisites
+```bash
+git clone https://github.com/MrHaseebKhalid/Thinkbot.git
+cd Thinkbot
+flutter pub get
+flutter run          # starts in offline mode
+flutter test
+```
 
-- **Flutter SDK** (with Dart SDK `^3.9.0`)
-- **Android Studio / Xcode / Chrome** (for Android, iOS, or Web builds)
-- A **Google AI Studio** API key ([aistudio.google.com/apikey](https://aistudio.google.com/apikey))
+To connect Firebase and turn on AI replies, follow [SETUP.md](SETUP.md). It
+covers the free Spark setup (Auth, Firestore, AI Logic), the optional Blaze
+setup for the Cloud Function, release signing and Play Store steps.
 
-### Installation & Running
+## Download
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/MrHaseebKhalid/Thinkbot.git
-   cd Thinkbot
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   flutter pub get
-   ```
-
-3. **Configure your Gemini API key:**
-   Open `lib/Services/ai_api.dart` and set `_geminiApiKey` in `ChatAPI` (or supply it via `--dart-define` / environment configuration before building for production).
-
-4. **Regenerate Hive adapters (if modifying `UserModel`):**
-   ```bash
-   dart run build_runner build --delete-conflicting-outputs
-   ```
-
-5. **Run the app:**
-   ```bash
-   flutter run
-   ```
-
-6. **Run tests:**
-   ```bash
-   flutter test
-   ```
-
----
-
-## Configuration & Security Notes
-
-- **API Key Management:** Avoid committing live API keys to public repositories—prefer `--dart-define=GEMINI_API_KEY=...` or a backend proxy for production builds.
-- **Branding Assets:** Update launcher icons and native splash screens via `flutter_launcher_icons` and `flutter_native_splash` configs in `pubspec.yaml`.
-
----
+Release APKs are attached to each
+[GitHub Release](https://github.com/MrHaseebKhalid/Thinkbot/releases).
 
 ## Author
 
-Built by [**Haseeb Khalid**](https://github.com/MrHaseebKhalid) · [mrhaseebkhalid.com](https://mrhaseebkhalid.com)
+Built by [**Haseeb Khalid**](https://github.com/MrHaseebKhalid) ·
+[mrhaseebkhalid.com](https://mrhaseebkhalid.com)
