@@ -96,3 +96,6 @@ Release APKs are attached to each
 
 Built by [**Haseeb Khalid**](https://github.com/MrHaseebKhalid) ·
 [mrhaseebkhalid.com](https://mrhaseebkhalid.com)
+
+Designed and directed by Haseeb, with code written in collaboration with
+[Claude](https://claude.com/claude-code) by Anthropic.
