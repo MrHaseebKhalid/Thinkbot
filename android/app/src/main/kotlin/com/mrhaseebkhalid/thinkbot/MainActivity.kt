@@ -1,4 +1,4 @@
-package com.example.think_bot
+package com.mrhaseebkhalid.thinkbot
 
 import io.flutter.embedding.android.FlutterActivity
 
