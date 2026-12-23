@@ -76,22 +76,38 @@ verification email, and the app continues as soon as the link is opened.
 
 ## 3. Connect the AI
 
-Pick **one**. Both keep the Gemini key off the phone.
+Pick **one**. Both keep the Gemini key off the phone. The app and the
+release workflow default to **Option A**.
 
-### Option A: Firebase AI Logic (free, quickest)
+### Option A: Firebase AI Logic (free, the default)
 
-1. In the console open **AI Logic → Get started** and choose the
-   **Gemini Developer API**. Firebase creates and stores the key for you.
-2. Build with the AI Logic backend:
+1. In the console open **AI Logic → Get started → Gemini Developer API →
+   Enable API**. This step accepts the Gemini API Additional Terms of
+   Service, so the project owner does it. Firebase creates and stores the
+   Gemini key for you.
+2. Run the app. No flag is needed, because `ai_logic` is the default:
 
    ```bash
-   flutter run --dart-define=AI_BACKEND=ai_logic
+   flutter run
    ```
 
-3. Before sharing the app publicly, turn on **App Check** with Play
-   Integrity for the Android app and enforce it for AI Logic. Without App
-   Check, anyone who extracts the Firebase config could use your free
-   quota.
+3. **App Check.** Enabling AI Logic also *enforces* App Check for it, and
+   the app activates App Check at startup (`lib/app/app_dependencies.dart`):
+
+   - **Debug builds** use the debug provider. The first run prints a debug
+     token in the log; add it under **App Check → Apps → ThinkBOT Android →
+     Manage debug tokens**, or AI replies are refused.
+   - **Release builds** use Play Integrity. It needs a stable release
+     signing key (step 4), that key's SHA-256 registered under **App Check →
+     Apps**, and the Firebase project linked in **Play Console → App
+     integrity**. For APKs installed outside Google Play, relax the verdict
+     to *device integrity* only, since sideloaded installs can't be
+     "Play recognized".
+   - **Until all of that is in place**, set **App Check → APIs → Firebase AI
+     Logic** to *Unenforced* (monitoring only), or GitHub-built APKs get no
+     AI replies. On the Spark plan the worst case while unenforced is that
+     someone burns the free daily quota; nothing can be charged. Switch
+     enforcement back on once the app ships on Google Play.
 
 ### Option B: Cloud Function (Blaze plan, most control)
 
@@ -120,7 +136,9 @@ the system prompt on the server.
    firebase deploy --only functions
    ```
 
-5. Run the app with the default backend (`flutter run`). Optional tuning in
+5. Build with the function backend
+   (`flutter run --dart-define=AI_BACKEND=functions`, or set the repository
+   variable `AI_BACKEND=functions` for releases). Optional tuning in
    `functions/.env`:
 
    ```properties
