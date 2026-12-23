@@ -4,20 +4,12 @@ This guide takes ThinkBOT from a fresh clone to a working app with real
 accounts and AI replies. Steps marked **(free)** run on Firebase's Spark
 plan. Only the Cloud Functions option needs the pay-as-you-go Blaze plan.
 
-## 0. Revoke the old API keys first
+## 0. Old API keys (done)
 
-Earlier versions of this repository contained Gemini and OpenRouter API
-keys in the source and in the git history. Removing them from the code does
-**not** make them safe: anyone can still read old commits.
-
-1. Open [Google AI Studio → API keys](https://aistudio.google.com/apikey)
-   and delete every key that was ever pasted into this project. If a key
-   isn't listed there, open the [Google Cloud credentials page](https://console.cloud.google.com/apis/credentials)
-   for each of your projects and delete it there.
-2. Sign in to [OpenRouter → Keys](https://openrouter.ai/settings/keys) and
-   delete the old key.
-3. Never paste a key into Dart code again. The app is built so it never
-   needs one.
+Earlier versions committed Gemini and OpenRouter keys. All of them were
+revoked on December 23, 2026, and the matching GitHub secret-scanning alerts
+are closed (see [SECURITY.md](SECURITY.md#known-history)). Never paste a key
+into Dart code again; the app is built so it never needs one.
 
 ## 1. Run it locally (offline mode)
 

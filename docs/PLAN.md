@@ -63,7 +63,8 @@ upload key, store assets) is left.
 These need the owner's accounts, so they are documented in `SETUP.md`
 rather than automated:
 
-1. Revoke the API keys that were committed in early versions.
+1. ~~Revoke the API keys that were committed in early versions~~ (done
+   December 23, 2026).
 2. ~~Create the Firebase project and register the Android app~~ (done:
    `thinkbot-eecf7`). Add `google-services.json` (as a file locally, as the
    `GOOGLE_SERVICES_JSON` secret in CI).
