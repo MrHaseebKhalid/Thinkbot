@@ -17,10 +17,10 @@ enum AiBackend {
 /// do not grant access on their own; Firestore rules and Auth do that. The
 /// Gemini key is never part of this file or of any client build.
 abstract final class AppConfig {
-  /// `functions` (default) or `ai_logic`.
+  /// `ai_logic` (default, free Spark plan) or `functions` (Blaze plan).
   static const String _aiBackend = String.fromEnvironment(
     'AI_BACKEND',
-    defaultValue: 'functions',
+    defaultValue: 'ai_logic',
   );
 
   /// Region the `chat` Cloud Function is deployed to.
@@ -43,9 +43,11 @@ abstract final class AppConfig {
     'FIREBASE_STORAGE_BUCKET',
   );
 
-  static AiBackend get aiBackend => _aiBackend == 'ai_logic'
-      ? AiBackend.firebaseAiLogic
-      : AiBackend.cloudFunction;
+  /// Anything other than `functions` falls back to AI Logic, so a typo in a
+  /// build variable never points the app at a function that isn't deployed.
+  static AiBackend get aiBackend => _aiBackend == 'functions'
+      ? AiBackend.cloudFunction
+      : AiBackend.firebaseAiLogic;
 
   /// Explicit Firebase options when every required value was supplied at
   /// build time, otherwise `null`.
