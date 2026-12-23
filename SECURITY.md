@@ -26,6 +26,10 @@ rather than a public issue.
 
 ## Known history
 
-Versions before the security fix (pull request #1) committed live API keys.
-They have been removed from the code, and the owner has been asked to
-revoke them; treat any key found in old commits as compromised.
+Versions before the security fix (pull request #1) committed two Gemini
+API keys and one OpenRouter key. They were removed from the code in #1 and
+**revoked by the owner on December 23, 2026**; GitHub's secret-scanning
+alerts for them are closed as revoked. The keys still appear in old commits
+but no longer work. The history was deliberately not rewritten: revoking is
+what makes a leaked key safe, and rewriting would break existing clones and
+pull request links without removing copies already made.
