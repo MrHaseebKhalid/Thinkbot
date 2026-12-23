@@ -36,9 +36,10 @@ an interface is decided once, at startup, in `lib/app/app_dependencies.dart`.
 1. `main()` shows `ThinkBotBootstrap`, which plays the boot splash.
 2. In parallel, `AppDependencies.create()` initialises Hive, deletes the
    legacy plain-text data box, and tries to start Firebase.
-3. Firebase starts → Firebase repositories plus the AI backend chosen by
-   `--dart-define=AI_BACKEND`. Otherwise → local repositories and an AI
-   placeholder that explains what to configure.
+3. Firebase starts → App Check is activated, then Firebase repositories
+   plus the AI backend chosen by `--dart-define=AI_BACKEND` (`ai_logic` by
+   default, `functions` for the Cloud Function). Otherwise → local
+   repositories and an AI placeholder that explains what to configure.
 4. `ThinkBotApp` provides `AuthController` and a `ChatController` that
    re-attaches whenever the signed-in user changes.
 5. `AuthGate` shows the opener, the email verification screen or the chat.

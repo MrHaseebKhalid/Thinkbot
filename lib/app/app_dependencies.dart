@@ -1,3 +1,4 @@
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -84,10 +85,34 @@ class AppDependencies {
       } else {
         return false;
       }
+      await _activateAppCheck();
       return true;
     } catch (error) {
       debugPrint('Firebase not configured, using local mode: $error');
       return false;
+    }
+  }
+
+  /// Turns on Firebase App Check so Firebase AI Logic and the Cloud Function
+  /// only answer requests that carry a token from this app.
+  ///
+  /// Release builds attest with Play Integrity. Debug builds use the debug
+  /// provider: the first run logs a debug token, which must be added under
+  /// App Check -> Apps -> Manage debug tokens before AI replies work while
+  /// enforcement is on. Failures are logged, never fatal, so sign-in and
+  /// chat history keep working even if attestation is unavailable.
+  static Future<void> _activateAppCheck() async {
+    try {
+      await FirebaseAppCheck.instance.activate(
+        providerAndroid: kDebugMode
+            ? const AndroidDebugProvider()
+            : const AndroidPlayIntegrityProvider(),
+        providerApple: kDebugMode
+            ? const AppleDebugProvider()
+            : const AppleDeviceCheckProvider(),
+      );
+    } catch (error) {
+      debugPrint('App Check could not start: $error');
     }
   }
 

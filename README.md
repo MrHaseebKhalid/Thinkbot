@@ -34,10 +34,11 @@
 The first version of ThinkBOT shipped a Gemini key inside the app. It is
 gone, and the app is now built so it never needs one:
 
-- AI calls go through a **Cloud Function** that reads the key from Secret
-  Manager, checks the user's Firebase sign-in, validates every request and
-  enforces a daily per-user limit. Or, on the free plan, through **Firebase
-  AI Logic**, where Firebase holds the key.
+- AI calls go through **Firebase AI Logic** by default, on the free plan,
+  where Firebase holds the key and **App Check** proves requests come from
+  the real app. For more control there is a **Cloud Function** (Blaze plan)
+  that reads the key from Secret Manager, checks the user's Firebase
+  sign-in, validates every request and enforces a daily per-user limit.
 - **Firestore rules** keep each user's chats private, check every document's
   shape and make messages append-only. They are tested in CI against the
   emulator.

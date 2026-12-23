@@ -64,15 +64,17 @@ These need the owner's accounts, so they are documented in `SETUP.md`
 rather than automated:
 
 1. Revoke the API keys that were committed in early versions.
-2. Create the Firebase project, register the Android app and add
-   `google-services.json` (as a file locally, as a secret in CI).
-3. Turn on AI: Firebase AI Logic on the free plan, or Blaze plus the Cloud
-   Function and its Secret Manager key.
+2. ~~Create the Firebase project and register the Android app~~ (done:
+   `thinkbot-eecf7`). Add `google-services.json` (as a file locally, as the
+   `GOOGLE_SERVICES_JSON` secret in CI).
+3. Turn on AI: accept the Gemini API terms in **AI Logic → Get started**
+   (the app defaults to AI Logic and activates App Check).
 4. Create an upload key and publish to Google Play.
 
 ## Next ideas
 
 - Stream answers token by token from the function instead of revealing a
   finished reply.
-- App Check (Play Integrity) enforced on the function and AI Logic.
+- Enforce App Check (Play Integrity) for AI Logic once the app ships on
+  Google Play; the app already activates it.
 - Google sign-in, image input, and a light theme.

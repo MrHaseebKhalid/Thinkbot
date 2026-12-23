@@ -24,6 +24,9 @@ dependencies:
   cloud_firestore: ^7.1.0
   cloud_functions: ^7.0.1
   firebase_ai: ^5.1.0
+  # Proves requests come from the real app, so the AI quota can't be
+  # drained by scripts that copied the Firebase config.
+  firebase_app_check: ^0.5.1
 
   # Password hashing for the offline (local) account mode.
   crypto: ^3.0.8
