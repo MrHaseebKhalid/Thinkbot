@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// ThinkBOT data model:
+//   users/{uid}/conversations/{conversationId}             title, createdAt, updatedAt
+//   users/{uid}/conversations/{conversationId}/messages/{id} role, content, createdAt
+//   usage/**   per-user AI counters, written only by Cloud Functions (Admin SDK)
+//
+// Everything is private to its owner. Anything not matched below is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Timestamps are stored as epoch milliseconds (ints) by the app.
+    function validConversation(data) {
+      return data.keys().hasOnly(['title', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 80
+        && data.createdAt is int
+        && data.updatedAt is int;
+    }
+
+    function validMessage(data) {
+      return data.keys().hasOnly(['role', 'content', 'createdAt'])
+        && data.role in ['user', 'assistant']
+        && data.content is string && data.content.size() <= 20000
+        && data.createdAt is int;
+    }
+
+    match /users/{uid}/conversations/{conversationId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validConversation(request.resource.data);
+
+      match /messages/{messageId} {
+        allow read, delete: if isOwner(uid);
+        // Messages are append-only: history can be deleted, never rewritten.
+        allow create: if isOwner(uid) && validMessage(request.resource.data);
+      }
+    }
+
+    // Rate-limit counters: no client access at all.
+    match /usage/{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
