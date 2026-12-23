@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:provider/provider.dart";
 import "package:think_bot/Screens/Auth/Verification/verification_done.dart";
-import "package:think_bot/Screens/auth/Sign%20In/sign_in_screen.dart";
+import "package:think_bot/Screens/Auth/Sign%20In/sign_in_screen.dart";
 import "package:think_bot/Widgets/my_button.dart";
 import "package:velocity_x/velocity_x.dart";
 

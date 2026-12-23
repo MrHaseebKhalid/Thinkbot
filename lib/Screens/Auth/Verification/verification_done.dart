@@ -1,5 +1,5 @@
 import "package:flutter/material.dart";
-import "package:think_bot/Screens/auth/Sign%20In/sign_in_screen.dart";
+import "package:think_bot/Screens/Auth/Sign%20In/sign_in_screen.dart";
 import "package:think_bot/Widgets/my_button.dart";
 
 import "../../../Base/Resizer/fetch_pixels.dart";
