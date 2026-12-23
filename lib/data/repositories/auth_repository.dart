@@ -13,6 +13,9 @@ abstract interface class AuthRepository {
   /// Whether this backend sends verification emails. Local accounts don't.
   bool get requiresEmailVerification;
 
+  /// Whether [sendPasswordReset] can email a reset link.
+  bool get supportsPasswordReset;
+
   Future<AppUser> signIn({required String email, required String password});
 
   Future<AppUser> signUp({

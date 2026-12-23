@@ -40,6 +40,8 @@ class AuthController extends ChangeNotifier {
 
   bool get requiresEmailVerification => _repository.requiresEmailVerification;
 
+  bool get supportsPasswordReset => _repository.supportsPasswordReset;
+
   /// Signed in but still waiting for the user to confirm their email.
   bool get needsEmailVerification =>
       requiresEmailVerification && _user != null && !_user!.emailVerified;

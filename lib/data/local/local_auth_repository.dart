@@ -53,6 +53,7 @@ class LocalAuthRepository implements AuthRepository {
   bool get requiresEmailVerification => false;
 
   /// Local accounts have no email channel to send a reset link through.
+  @override
   bool get supportsPasswordReset => false;
 
   @override

@@ -24,6 +24,9 @@ class FirebaseAuthRepository implements AuthRepository {
   bool get requiresEmailVerification => true;
 
   @override
+  bool get supportsPasswordReset => true;
+
+  @override
   Future<AppUser> signIn({required String email, required String password}) =>
       _guard(() async {
         final credential = await _auth.signInWithEmailAndPassword(
