@@ -100,8 +100,11 @@ class _SignInScreenState extends State<SignInScreen> {
                 onPressed: _submit,
               ),
               const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              // Wrap, not Row: large accessibility text sizes push the
+              // link onto its own line instead of overflowing.
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const Text(
                     "Don't have an account?",
