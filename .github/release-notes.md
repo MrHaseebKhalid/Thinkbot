@@ -10,6 +10,11 @@
 - Answers rendered as Markdown with copy actions
 - AI requests go through a secure backend; no API key ships in the app
 
+AI replies go through Firebase AI Logic, which only answers builds that
+Firebase App Check can verify. If the app says a build "could not be
+verified", AI replies are off for that build; sign-in and saved chats
+still work.
+
 If the app shows "Offline mode", this build was made without Firebase
 config: accounts and chats stay on the phone and AI replies are off.
 See SETUP.md in the repository to connect Firebase.

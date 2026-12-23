@@ -4,7 +4,7 @@ description: "ThinkBOT: an AI chat assistant built with Flutter and Firebase."
 publish_to: 'none'
 
 # versionName+versionCode on Android. Bump the code for every Play upload.
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.9.0

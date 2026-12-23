@@ -1,5 +1,7 @@
+import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:think_bot/data/firebase/cloud_function_ai_repository.dart';
+import 'package:think_bot/data/firebase/firebase_ai_logic_repository.dart';
 import 'package:think_bot/data/firebase/firebase_auth_repository.dart';
 
 void main() {
@@ -33,6 +35,28 @@ void main() {
     expect(
       CloudFunctionAiRepository.mapError('unauthenticated').code,
       'unauthenticated',
+    );
+  });
+
+  test('AI Logic errors map to actionable messages', () {
+    // App Check rejections are generic server errors; the message decides.
+    expect(
+      FirebaseAiLogicRepository.mapError(
+        ServerException('Firebase App Check token is invalid.'),
+      ).code,
+      'app-check',
+    );
+    expect(
+      FirebaseAiLogicRepository.mapError(QuotaExceeded('quota')).code,
+      'quota',
+    );
+    expect(
+      FirebaseAiLogicRepository.mapError(UnsupportedUserLocation()).code,
+      'location',
+    );
+    expect(
+      FirebaseAiLogicRepository.mapError(ServerException('boom')).message,
+      contains('try again'),
     );
   });
 }
