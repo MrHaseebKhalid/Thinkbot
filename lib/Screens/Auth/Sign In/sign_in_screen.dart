@@ -4,7 +4,7 @@ import "package:think_bot/Models/user_model.dart";
 import "package:think_bot/Resources/resources.dart";
 import "package:think_bot/Screens/Auth/Password_forget/email_for_password.dart";
 import "package:think_bot/Screens/Splash/splash2.dart";
-import "package:think_bot/Screens/auth/Sign%20Up/sign_up_screen.dart";
+import "package:think_bot/Screens/Auth/Sign%20Up/sign_up_screen.dart";
 import "package:think_bot/Widgets/my_button.dart";
 import "package:velocity_x/velocity_x.dart";
 

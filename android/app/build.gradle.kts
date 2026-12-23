@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.think_bot"
+    namespace = "com.mrhaseebkhalid.thinkbot"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,13 +15,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
-    }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.think_bot"
+        applicationId = "com.mrhaseebkhalid.thinkbot"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -41,4 +37,19 @@ android {
 
 flutter {
     source = "../.."
+}
+
+// Firebase reads its Android config from google-services.json. The file is
+// optional: without it the app can still be configured through dart-defines
+// (see AppConfig) or run in local mode, so the build must not fail.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
+// Kotlin 2.x configures the JVM target through compilerOptions; the old
+// kotlinOptions.jvmTarget string is now a compile error.
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+    }
 }
