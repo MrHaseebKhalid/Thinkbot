@@ -1,5 +1,5 @@
 name: think_bot
-description: "A new Flutter project."
+description: "ThinkBOT: an AI chat assistant built with Flutter and Firebase."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -41,6 +41,17 @@ dependencies:
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   animated_text_kit: ^4.3.0
+
+  # Firebase: auth, per-user chat storage and the server-side AI gateway.
+  firebase_core: ^5.1.0
+  firebase_auth: ^7.0.1
+  cloud_firestore: ^7.1.0
+  cloud_functions: ^7.0.1
+  firebase_ai: ^5.1.0
+
+  # Password hashing for the offline (local) account mode.
+  crypto: ^3.0.8
+  http: ^1.7.0
 
 
 dev_dependencies:
