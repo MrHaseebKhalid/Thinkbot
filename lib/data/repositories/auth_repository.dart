@@ -38,6 +38,11 @@ abstract interface class AuthRepository {
     required String newPassword,
   });
 
+  /// Checks [password] against the signed-in account without changing
+  /// anything. Throws `AppFailure` when it is wrong. Used before destructive
+  /// steps such as deleting the account and its chats.
+  Future<void> confirmPassword(String password);
+
   Future<void> signOut();
 
   /// Deletes the account after confirming the password. Chat data is removed

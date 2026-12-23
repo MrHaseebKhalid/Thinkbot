@@ -156,6 +156,10 @@ class LocalAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> confirmPassword(String password) async =>
+      _confirmPassword(_requireCurrentRecord(), password);
+
+  @override
   Future<void> signOut() async {
     await _session.delete(_sessionKey);
     _emit(null);
