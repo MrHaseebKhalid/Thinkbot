@@ -41,3 +41,10 @@ android {
 flutter {
     source = "../.."
 }
+
+// Firebase reads its Android config from google-services.json. The file is
+// optional: without it the app can still be configured through dart-defines
+// (see AppConfig) or run in local mode, so the build must not fail.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
