@@ -3,8 +3,12 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ChatAPI {
-  /// Paste your Google AI Studio API key here (https://aistudio.google.com/apikey).
-  static const String _geminiApiKey = 'AIzaSyBt_2xSwmqZf2vdpLJTVV2Lq5w1TvTLDJI';
+  /// API keys must never live in client code: anything shipped in an APK or
+  /// pushed to a public repository can be extracted and abused. The key was
+  /// removed from here; AI requests will go through a Firebase backend that
+  /// keeps the key server-side. Until that backend is wired in, this stays
+  /// empty and [fetchAIResponse] returns an error instead of calling Gemini.
+  static const String _geminiApiKey = '';
 
   /// Primary model (Google AI Studio free tier). gemini-2.0-flash often has 0 quota now.
   static const String _geminiModel = 'gemini-2.5-flash';
