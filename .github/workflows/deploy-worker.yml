@@ -34,9 +34,6 @@ jobs:
     env:
       # Job-level so step `if:` conditions can test it.
       CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-    defaults:
-      run:
-        working-directory: worker
     steps:
       - name: Skip without a Cloudflare token
         if: env.CF_TOKEN == ''
@@ -55,6 +52,9 @@ jobs:
       # Same gate as CI: never ship code that doesn't type-check or pass tests.
       - name: Install, type-check and test
         if: env.CF_TOKEN != ''
+        # Per step, not a job default: the notice step above runs before
+        # checkout, when worker/ doesn't exist yet.
+        working-directory: worker
         run: npm ci && npm run typecheck && npm test
 
       - name: Deploy
