@@ -5,6 +5,8 @@
 #   secrets.GOOGLE_SERVICES_JSON   contents of android/app/google-services.json
 #                                  (connects the app to Firebase)
 #   vars.AI_BACKEND                worker (default), ai_logic or functions
+#   vars.AI_WORKER_URL             the AI Worker's address (forks only; the
+#                                  default is this project's Worker)
 #   secrets.ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
 #   ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 #                                  upload key; without it the APK is signed
@@ -89,7 +91,8 @@ jobs:
           flutter build apk --release \
             --build-name="${TAG#v}" \
             --build-number="${{ github.run_number }}" \
-            --dart-define=AI_BACKEND=${{ vars.AI_BACKEND || 'worker' }}
+            --dart-define=AI_BACKEND=${{ vars.AI_BACKEND || 'worker' }} \
+            --dart-define=AI_WORKER_URL=${{ vars.AI_WORKER_URL || 'https://thinkbot-ai.mrhaseebkhalid.workers.dev' }}
           cp build/app/outputs/flutter-apk/app-release.apk "ThinkBOT-$TAG.apk"
 
       - name: Report the signing certificate

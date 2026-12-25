@@ -85,7 +85,10 @@ flutter run          # starts in offline mode
 flutter test
 ```
 
-To connect Firebase and turn on AI replies, follow [SETUP.md](SETUP.md). It
+If you own this repository, the few remaining account steps are listed in
+[docs/OWNER_STEPS.md](docs/OWNER_STEPS.md).
+
+To connect Firebase and turn on AI replies in a fork, follow [SETUP.md](SETUP.md). It
 covers the free setup (Auth, Firestore, the AI Worker), the optional Blaze
 setup for the Cloud Function, release signing and Play Store steps.
 
