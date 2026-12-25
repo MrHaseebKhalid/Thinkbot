@@ -1,0 +1,24 @@
+# Cloudflare Worker that lets the ThinkBOT app reach Gemini on the free plan,
+# without App Check and without a key on the phone. Deploy from this folder:
+#   npx wrangler deploy
+#   npx wrangler secret put GEMINI_API_KEY   # paste the key when prompted
+name = "thinkbot-ai"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+FIREBASE_PROJECT_ID = "thinkbot-eecf7"
+# First model is preferred; the next is tried when one runs out of quota.
+GEMINI_MODELS = "gemini-2.5-flash,gemini-2.5-flash-lite"
+DAILY_MESSAGE_LIMIT = "100"
+PER_MINUTE_LIMIT = "10"
+
+# One counter object per signed-in user, stored in SQLite (Workers Free).
+[[durable_objects.bindings]]
+name = "USAGE"
+class_name = "UsageCounter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["UsageCounter"]
