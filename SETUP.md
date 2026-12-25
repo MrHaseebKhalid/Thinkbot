@@ -1,5 +1,9 @@
 # ThinkBOT setup guide
 
+> **Owner of the main project?** Everything below is already set up except a
+> few account steps. Follow [docs/OWNER_STEPS.md](docs/OWNER_STEPS.md)
+> instead; this guide is for forks and fresh copies.
+
 This guide takes ThinkBOT from a fresh clone to a working app with real
 accounts and AI replies. Steps marked **(free)** run on Firebase's Spark
 plan. Only the Cloud Functions option needs the pay-as-you-go Blaze plan.
@@ -111,7 +115,13 @@ npx wrangler secret put GEMINI_API_KEY
 
 Then build the app with `--dart-define=AI_WORKER_URL=https://<your-worker>.workers.dev`
 (or set the repository variable of the same name for releases). Limits and
-models are plain variables in `worker/wrangler.toml`.
+models are plain variables in `worker/wrangler.toml`; in a fork, also
+change its `account_id` and `FIREBASE_PROJECT_ID`.
+
+To redeploy automatically on every change, add a `CLOUDFLARE_API_TOKEN`
+repository secret (Cloudflare's "Edit Cloudflare Workers" token template);
+the **Deploy AI Worker** workflow then type-checks, tests and deploys
+`worker/` whenever it changes on `main`.
 
 > **Privacy note:** on Gemini's free tier, Google may use prompts and
 > replies to improve its products. Tell users not to share sensitive
