@@ -7,8 +7,14 @@ enum AiBackend {
   cloudFunction,
 
   /// Firebase AI Logic: Firebase holds the Gemini key and proxies the call.
-  /// Works on the free Spark plan.
+  /// Works on the free Spark plan, but Firebase requires App Check for it,
+  /// which only verifies apps distributed through Google Play.
   firebaseAiLogic,
+
+  /// ThinkBOT's own gateway on Cloudflare Workers (`worker/`): holds the
+  /// Gemini key, checks the Firebase sign-in and applies per-user limits.
+  /// Free, and works for APKs installed from GitHub.
+  worker,
 }
 
 /// Build-time configuration, read from `--dart-define` values.
@@ -17,10 +23,18 @@ enum AiBackend {
 /// do not grant access on their own; Firestore rules and Auth do that. The
 /// Gemini key is never part of this file or of any client build.
 abstract final class AppConfig {
-  /// `ai_logic` (default, free Spark plan) or `functions` (Blaze plan).
+  /// `worker` (default, free), `ai_logic` (free, needs App Check via
+  /// Google Play) or `functions` (Blaze plan).
   static const String _aiBackend = String.fromEnvironment(
     'AI_BACKEND',
-    defaultValue: 'ai_logic',
+    defaultValue: 'worker',
+  );
+
+  /// Base URL of the AI gateway Worker. Not a secret: the Worker only
+  /// answers verified ThinkBOT users.
+  static const String aiWorkerUrl = String.fromEnvironment(
+    'AI_WORKER_URL',
+    defaultValue: 'https://thinkbot-ai.mrhaseebkhalid.workers.dev',
   );
 
   /// Region the `chat` Cloud Function is deployed to.
@@ -43,11 +57,13 @@ abstract final class AppConfig {
     'FIREBASE_STORAGE_BUCKET',
   );
 
-  /// Anything other than `functions` falls back to AI Logic, so a typo in a
-  /// build variable never points the app at a function that isn't deployed.
-  static AiBackend get aiBackend => _aiBackend == 'functions'
-      ? AiBackend.cloudFunction
-      : AiBackend.firebaseAiLogic;
+  /// Unknown values fall back to the Worker, the one backend that works
+  /// for every build, so a typo in a build variable can't switch AI off.
+  static AiBackend get aiBackend => switch (_aiBackend) {
+    'functions' => AiBackend.cloudFunction,
+    'ai_logic' => AiBackend.firebaseAiLogic,
+    _ => AiBackend.worker,
+  };
 
   /// Explicit Firebase options when every required value was supplied at
   /// build time, otherwise `null`.

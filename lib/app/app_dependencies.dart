@@ -8,6 +8,7 @@ import '../data/firebase/cloud_function_ai_repository.dart';
 import '../data/firebase/firebase_ai_logic_repository.dart';
 import '../data/firebase/firebase_auth_repository.dart';
 import '../data/firebase/firestore_chat_repository.dart';
+import '../data/firebase/worker_ai_repository.dart';
 import '../data/local/local_auth_repository.dart';
 import '../data/local/local_chat_repository.dart';
 import '../data/local/unavailable_ai_repository.dart';
@@ -58,6 +59,9 @@ class AppDependencies {
             region: AppConfig.functionsRegion,
           ),
           AiBackend.firebaseAiLogic => FirebaseAiLogicRepository(),
+          AiBackend.worker => WorkerAiRepository(
+            endpoint: Uri.parse(AppConfig.aiWorkerUrl),
+          ),
         },
       );
     }
