@@ -8,14 +8,19 @@ rather than a public issue.
 
 ## How ThinkBOT protects users and the project
 
-- **No secrets in the app.** The Gemini key lives in Google Secret Manager
-  (Cloud Function path) or is held by Firebase (AI Logic path). Firebase
-  client config is not a secret, but it is still kept out of this public
-  repo.
-- **Authenticated AI access.** The `chat` function rejects callers without a
-  Firebase ID token and limits each user to a daily number of requests.
-- **Server-owned prompts.** The function ignores client-supplied system
-  prompts and caps message counts and sizes.
+- **No secrets in the app.** The Gemini key is a Cloudflare Worker secret
+  (default path), lives in Google Secret Manager (Cloud Function path) or
+  is held by Firebase (AI Logic path). Firebase client config is not a
+  secret, but it is still kept out of this public repo.
+- **Authenticated AI access.** The Worker verifies the Firebase ID token's
+  RS256 signature against Google's published keys (pinned algorithm,
+  audience, issuer, expiry) and requires a verified email; the `chat`
+  function relies on the Firebase SDK for the same check. Both limit each
+  user (the Worker per minute and per day, in a per-user Durable Object).
+- **Server-owned prompts.** Both servers ignore client-supplied system
+  prompts and cap message counts and sizes, using the same validation code.
+- **No content in logs.** Server logs record failures with the user ID and
+  error, never the user's messages.
 - **Owner-only data.** Firestore rules restrict every conversation and
   message to its owner, validate document shapes and keep messages
   append-only. The rules are tested against the emulator in CI.

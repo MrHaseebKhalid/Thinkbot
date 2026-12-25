@@ -68,10 +68,56 @@ verification email, and the app continues as soon as the link is opened.
 
 ## 3. Connect the AI
 
-Pick **one**. Both keep the Gemini key off the phone. The app and the
-release workflow default to **Option A**.
+Pick **one**. All three keep the Gemini key off the phone. The app and the
+release workflow default to the **Cloudflare Worker**.
 
-### Option A: Firebase AI Logic (free, the default)
+| Backend | Cost | Works for APKs from GitHub? | Choose with |
+|---------|------|-----------------------------|-------------|
+| Cloudflare Worker | Free | Yes | `AI_BACKEND=worker` (default) |
+| Firebase AI Logic | Free | Only once the app is on Google Play (App Check) | `AI_BACKEND=ai_logic` |
+| Cloud Function | Blaze plan (card) | Yes | `AI_BACKEND=functions` |
+
+### Default: Cloudflare Worker (free)
+
+`worker/` is a small gateway on Cloudflare's free Workers plan. It holds
+the Gemini key as a Worker secret, accepts only signed-in users with a
+verified email (it checks the Firebase ID token's signature itself), uses
+the same request validation and server-side prompts as the Cloud Function,
+and limits each user to 10 messages a minute and 100 a day.
+
+The main project's Worker is already deployed at
+`https://thinkbot-ai.mrhaseebkhalid.workers.dev` (the app's default
+`AI_WORKER_URL`). It answers "not switched on yet" until it has a key:
+
+1. Create a key in [Google AI Studio → API keys](https://aistudio.google.com/apikey).
+   The free tier needs no card.
+2. Store it on the Worker, never in the repo or the app. Either:
+   - **Dashboard:** Cloudflare → *Workers & Pages* → `thinkbot-ai` →
+     *Settings* → *Variables and Secrets* → *Add* → type **Secret**, name
+     `GEMINI_API_KEY`, paste the key, *Deploy*; or
+   - **CLI**, from `worker/`: `npx wrangler secret put GEMINI_API_KEY` and
+     paste the key at the prompt.
+3. Send a message in the app. That's it: no rebuild needed.
+
+To deploy your own copy (a fork, or after changing the code):
+
+```bash
+cd worker
+npm ci
+npx wrangler login
+npx wrangler deploy        # creates the Worker and its per-user counters
+npx wrangler secret put GEMINI_API_KEY
+```
+
+Then build the app with `--dart-define=AI_WORKER_URL=https://<your-worker>.workers.dev`
+(or set the repository variable of the same name for releases). Limits and
+models are plain variables in `worker/wrangler.toml`.
+
+> **Privacy note:** on Gemini's free tier, Google may use prompts and
+> replies to improve its products. Tell users not to share sensitive
+> information, or move to a paid Gemini tier before a wide launch.
+
+### Option: Firebase AI Logic (free, needs Google Play)
 
 1. In the console open **AI Logic → Get started → Gemini Developer API →
    Enable API**. This step accepts the Gemini API Additional Terms of
@@ -100,12 +146,12 @@ release workflow default to **Option A**.
      **January 21, 2027**, after which it is enforced for good. In practice
      the project's console may not even offer the switch. So the real
      requirement for AI replies in a release build is the Play Integrity
-     setup above, which needs a Google Play developer account. Without
-     one, choose Option B (Cloud Function), where App Check is optional.
+     setup above, which needs a Google Play developer account. Until then,
+     use the Cloudflare Worker.
    - When App Check rejects a request, the app now says so ("could not be
      verified by Firebase App Check") instead of a generic error.
 
-### Option B: Cloud Function (Blaze plan, most control)
+### Option: Cloud Function (Blaze plan, most control)
 
 The `chat` function in `functions/` checks the user's sign-in, validates
 every request, applies a per-user daily limit (150 by default) and keeps

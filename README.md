@@ -34,11 +34,12 @@
 The first version of ThinkBOT shipped a Gemini key inside the app. It is
 gone, and the app is now built so it never needs one:
 
-- AI calls go through **Firebase AI Logic** by default, on the free plan,
-  where Firebase holds the key and **App Check** proves requests come from
-  the real app. For more control there is a **Cloud Function** (Blaze plan)
-  that reads the key from Secret Manager, checks the user's Firebase
-  sign-in, validates every request and enforces a daily per-user limit.
+- AI calls go through a small **Cloudflare Worker** on the free plan by
+  default. It holds the key as a secret, verifies the user's Firebase
+  sign-in itself, validates every request, keeps the system prompt on the
+  server and limits each user per minute and per day. The same design runs
+  as a **Cloud Function** (Blaze plan), and **Firebase AI Logic** with App
+  Check is ready for when the app ships on Google Play.
 - **Firestore rules** keep each user's chats private, check every document's
   shape and make messages append-only. They are tested in CI against the
   emulator.
@@ -52,7 +53,7 @@ See [SECURITY.md](SECURITY.md) for details.
 | App | Flutter 3.35, Dart 3.9, Material 3 dark theme |
 | State | `provider` with one `ChangeNotifier` per feature |
 | Auth & data | Firebase Authentication, Cloud Firestore (offline cache) |
-| AI | Gemini 2.5 Flash via a Cloud Function (TypeScript, Node 22) or Firebase AI Logic |
+| AI | Gemini 2.5 Flash via a Cloudflare Worker (TypeScript, free plan), a Cloud Function or Firebase AI Logic |
 | Offline mode | Hive with PBKDF2-HMAC-SHA256 password hashing |
 | Rendering | `gpt_markdown` |
 | Quality | 51 Dart unit/widget tests, 22 function and rules tests, GitHub Actions CI |
@@ -66,7 +67,8 @@ lib/
   core/       Theme, config, validators, shared widgets, errors
   data/       Models, repository contracts, local and Firebase implementations
   features/   onboarding · auth · chat · profile (controllers, screens, widgets)
-functions/    The chat Cloud Function, its tests and the rules tests
+functions/    The chat Cloud Function, shared validation/prompts, and the rules tests
+worker/       The free AI gateway on Cloudflare Workers and its tests
 docs/         Build plan, architecture notes, screenshots
 ```
 
@@ -84,7 +86,7 @@ flutter test
 ```
 
 To connect Firebase and turn on AI replies, follow [SETUP.md](SETUP.md). It
-covers the free Spark setup (Auth, Firestore, AI Logic), the optional Blaze
+covers the free setup (Auth, Firestore, the AI Worker), the optional Blaze
 setup for the Cloud Function, release signing and Play Store steps.
 
 ## Download

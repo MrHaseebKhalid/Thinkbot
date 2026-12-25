@@ -71,17 +71,29 @@ clients entirely.
 
 ## AI request path
 
+Default (free):
+
+```
+App ──(Firebase ID token)──► thinkbot-ai Worker ──(key from Worker secret)──► Gemini
+                                  │ verifies token + verified email, validates input,
+                                  │ adds system prompt, per-user minute/day limits
+                                  │ (Durable Object), falls back across models
+```
+
+Same design on the Blaze plan:
+
 ```
 App ──(Firebase ID token)──► chat Cloud Function ──(key from Secret Manager)──► Gemini
-                                  │ validates input, adds system prompt,
-                                  │ enforces daily limit, falls back across models
 ```
 
-or, on the free plan,
+Once the app ships on Google Play (App Check with Play Integrity):
 
 ```
-App ──► Firebase AI Logic proxy (Firebase holds the key) ──► Gemini
+App ──(App Check token)──► Firebase AI Logic proxy (Firebase holds the key) ──► Gemini
 ```
+
+`worker/` imports its validation, prompts and Gemini client from
+`functions/src`, so both servers enforce the same rules.
 
 The app trims history to the newest 40 turns / 48k characters before
 sending, matching the function's limits.
