@@ -15,7 +15,7 @@ import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { GeminiUnavailableError, generateText } from "./gemini.js";
 import { ASSISTANT_PROMPT, TITLE_PROMPT } from "./prompts.js";
 import { CounterStore, enforceDailyLimit } from "./rateLimit.js";
-import { parseChatRequest } from "./validation.js";
+import { InvalidRequestError, parseChatRequest } from "./validation.js";
 
 initializeApp();
 
@@ -63,7 +63,7 @@ export const chat = onCall(
       throw new HttpsError("unauthenticated", "Please sign in to chat.");
     }
 
-    const { mode, messages } = parseChatRequest(request.data);
+    const { mode, messages } = parseOrReject(request.data);
     await enforceDailyLimit(firestoreCounters, uid, dailyLimit.value());
 
     const isTitle = mode === "title";
@@ -97,3 +97,15 @@ export const chat = onCall(
     }
   },
 );
+
+/** Validates the payload, turning bad input into the callable's 400. */
+function parseOrReject(data: unknown) {
+  try {
+    return parseChatRequest(data);
+  } catch (error) {
+    if (error instanceof InvalidRequestError) {
+      throw new HttpsError("invalid-argument", error.message);
+    }
+    throw error;
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "thinkbot-ai-worker",
+  "private": true,
+  "description": "Free AI gateway for ThinkBOT on Cloudflare Workers. Holds the Gemini key; the app never does.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "bundle": "esbuild src/index.ts --bundle --format=esm --target=es2022 --platform=neutral --main-fields=module,main --external:cloudflare:* --outfile=dist/index.js",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

@@ -1,4 +1,17 @@
-import { HttpsError } from "firebase-functions/v2/https";
+/**
+ * Request validation shared by every server entry point (the `chat` Cloud
+ * Function and the Cloudflare Worker in `worker/`), so it stays free of any
+ * framework imports. Each entry point maps [InvalidRequestError] to its own
+ * "bad request" response.
+ */
+
+/** Thrown when client input is malformed; the message is safe to show. */
+export class InvalidRequestError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "InvalidRequestError";
+  }
+}
 
 /** One turn as the app sends it. */
 export interface ChatTurn {
@@ -23,7 +36,7 @@ export const LIMITS = {
 
 /**
  * Checks untrusted client input and returns a typed request.
- * Throws `invalid-argument` with a short reason the app can log.
+ * Throws [InvalidRequestError] with a short reason the app can log.
  */
 export function parseChatRequest(data: unknown): ChatRequest {
   if (typeof data !== "object" || data === null) {
@@ -71,6 +84,6 @@ export function parseChatRequest(data: unknown): ChatRequest {
   return { mode, messages: turns };
 }
 
-function invalid(message: string): HttpsError {
-  return new HttpsError("invalid-argument", message);
+function invalid(message: string): InvalidRequestError {
+  return new InvalidRequestError(message);
 }

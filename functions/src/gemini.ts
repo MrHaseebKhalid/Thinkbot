@@ -31,7 +31,10 @@ const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
  * out. Any other status is a bug on our side and fails fast.
  */
 export async function generateText(options: GenerateOptions): Promise<string> {
-  const fetchImpl = options.fetchImpl ?? (globalThis.fetch as unknown as FetchLike);
+  // Bound to globalThis: Cloudflare Workers throw "Illegal invocation" when
+  // fetch is called detached from it (Node doesn't mind).
+  const fetchImpl =
+    options.fetchImpl ?? (globalThis.fetch.bind(globalThis) as unknown as FetchLike);
   const body = JSON.stringify(buildPayload(options));
   let lastStatus = 0;
 

@@ -27,6 +27,8 @@ dependencies:
   # Proves requests come from the real app, so the AI quota can't be
   # drained by scripts that copied the Firebase config.
   firebase_app_check: ^0.5.1
+  # Talks to the free AI gateway (worker/) on Cloudflare.
+  http: ^1.7.0
 
   # Password hashing for the offline (local) account mode.
   crypto: ^3.0.8

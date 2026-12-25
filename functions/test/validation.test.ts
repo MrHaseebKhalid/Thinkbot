@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { LIMITS, parseChatRequest } from "../src/validation.js";
+import { InvalidRequestError, LIMITS, parseChatRequest } from "../src/validation.js";
 
 const user = (content: string) => ({ role: "user", content });
 
@@ -38,5 +38,9 @@ describe("parseChatRequest", () => {
 
     const bulky = Array.from({ length: 7 }, () => user("x".repeat(LIMITS.maxMessageChars)));
     expect(() => parseChatRequest({ messages: bulky })).toThrow(/Conversation is too long/);
+  });
+
+  it("throws a framework-neutral error type", () => {
+    expect(() => parseChatRequest({ messages: [] })).toThrow(InvalidRequestError);
   });
 });
