@@ -3,6 +3,8 @@
 #   npx wrangler deploy
 #   npx wrangler secret put GEMINI_API_KEY   # paste the key when prompted
 name = "thinkbot-ai"
+# Not a secret; lets CI deploy with just the CLOUDFLARE_API_TOKEN secret.
+account_id = "15e8a2dd3afc77545cc5b8982def612b"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 workers_dev = true

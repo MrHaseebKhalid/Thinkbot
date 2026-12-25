@@ -1,0 +1,66 @@
+# Deploys the free AI gateway (worker/) to Cloudflare whenever its code, or
+# the shared validation / prompts / Gemini client it imports, changes on main.
+#
+# Needs one repository secret, CLOUDFLARE_API_TOKEN: a Cloudflare API token
+# from the "Edit Cloudflare Workers" template, scoped to this account. Without
+# it the job only prints a notice, so forks and fresh clones stay green.
+# The Gemini key is NOT handled here; it stays a Worker secret set once in
+# the Cloudflare dashboard (or with `wrangler secret put`), and deploys keep it.
+name: Deploy AI Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/**'
+      - 'functions/src/gemini.ts'
+      - 'functions/src/prompts.ts'
+      - 'functions/src/validation.ts'
+      - '.github/workflows/deploy-worker.yml'
+  workflow_dispatch:
+
+# Never run two deploys at once; the newest push wins.
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Job-level so step `if:` conditions can test it.
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - name: Skip without a Cloudflare token
+        if: env.CF_TOKEN == ''
+        run: echo "::notice::CLOUDFLARE_API_TOKEN is not set, so the Worker was not deployed. See SETUP.md."
+
+      - uses: actions/checkout@v4
+        if: env.CF_TOKEN != ''
+
+      - uses: actions/setup-node@v4
+        if: env.CF_TOKEN != ''
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+
+      # Same gate as CI: never ship code that doesn't type-check or pass tests.
+      - name: Install, type-check and test
+        if: env.CF_TOKEN != ''
+        run: npm ci && npm run typecheck && npm test
+
+      - name: Deploy
+        if: env.CF_TOKEN != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: worker
+          command: deploy
